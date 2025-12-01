@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Rifa de Natal da Vó Zezé</title>
+
+<style>
+  body{
+    margin:0;
+    padding:15px;
+    background:#120b10;
+    color:#ffeccc;
+    font-family:Arial, sans-serif;
+  }
+  h1,h2{
+    text-align:center;
+    margin:6px 0;
+  }
+  h1{font-size:24px;}
+  h2{font-size:18px;}
+
+  .top-btn{
+    width:100%;
+    padding:12px;
+    margin:12px 0;
+    border:none;
+    border-radius:10px;
+    background:#25d366;
+    color:#083d1b;
+    font-size:16px;
+    font-weight:bold;
+    cursor:pointer;
+    display:none;
+  }
+
+  .desc-box{
+    background:#1d1513;
+    border:1px solid rgba(255,214,130,0.3);
+    padding:12px;
+    border-radius:12px;
+    margin-bottom:15px;
+    line-height:1.5;
+    font-size:14px;
+  }
+
+  .grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(55px,1fr));
+    gap:6px;
+    max-height:60vh;
+    overflow-y:auto;
+    background:#1a1211;
+    padding:10px;
+    border-radius:10px;
+    border:1px solid rgba(255,214,130,0.2);
+  }
+
+  .num-btn{
+    padding:6px;
+    font-size:12px;
+    border-radius:999px;
+    border:none;
+    cursor:pointer;
+    background:#3a2722;
+    color:#ffe6c4;
+  }
+  .num-btn:hover{
+    background:#f8c16f;
+    color:#1a1211;
+  }
+  .num-btn.disabled{
+    background:#2d201d;
+    color:#6b5b57;
+    text-decoration:line-through;
+    cursor:not-allowed;
+  }
+
+  #msg{
+    margin-top:12px;
+    text-align:center;
+    min-height:20px;
+    font-size:14px;
+  }
+
+  #pixArea{
+    display:none;
+    background:#221412;
+    padding:10px;
+    margin-top:12px;
+    border-radius:10px;
+    font-size:14px;
+  }
+
+  textarea{
+    width:100%;
+    min-height:55px;
+    border-radius:10px;
+    border:1px solid #333;
+    background:#000;
+    color:#fff;
+    padding:8px;
+    font-size:12px;
+    box-sizing:border-box;
+  }
+
+  .copy-btn{
+    margin-top:8px;
+    padding:10px;
+    width:100%;
+    border-radius:10px;
+    border:none;
+    cursor:pointer;
+    background:#ffd27f;
+    font-size:15px;
+    color:#4b2a00;
+    font-weight:bold;
+  }
+
+  .whats-bottom{
+    width:100%;
+    padding:14px;
+    margin-top:15px;
+    border:none;
+    border-radius:10px;
+    background:#25d366;
+    color:#083d1b;
+    font-size:18px;
+    font-weight:bold;
+    cursor:pointer;
+    display:none;
+  }
+</style>
+</head>
+
+<body>
+
+<h1>Rifa de Natal da Vó Zezé 🎄🌿</h1>
+
+<!-- Botão superior -->
+<button id="btnWhatsTop" class="top-btn">
+  Enviar comprovante no WhatsApp da Vó
+</button>
+
+<div class="desc-box">
+  Participe da rifa solidária da Vó Zezé!<br>
+  São <strong>10 cestas especiais</strong> de ervas, chás, incensos e mimos energéticos.<br>
+  Cada número custa <strong>R$ 10,00</strong>.<br>
+  Escolha seu número, faça o PIX pela chave de e-mail e envie o comprovante para a Vó. ✨
+</div>
+
+<h2>Escolha seu número da sorte ✨</h2>
+
+<div id="grid" class="grid"></div>
+
+<div id="msg"></div>
+
+<!-- Área do PIX -->
+<div id="pixArea">
+  <strong>Chave PIX (e-mail):</strong><br><br>
+  <textarea id="pixCode" readonly>vozezeoficial@gmail.com</textarea>
+
+  <button class="copy-btn" onclick="copiarPIX()">📋 Copiar chave PIX</button>
+
+  <button id="btnWhatsBottom" class="whats-bottom">
+    Enviar comprovante no WhatsApp da Vó
+  </button>
+</div>
+
+<script>
+  var TOTAL = 5000;
+  var WHATS = "5548991248366";
+  var PIX = "vozezeoficial@gmail.com";
+
+  var grid = document.getElementById("grid");
+  var msg = document.getElementById("msg");
+  var pixArea = document.getElementById("pixArea");
+  var pixCode = document.getElementById("pixCode");
+  var btnWhatsTop = document.getElementById("btnWhatsTop");
+  var btnWhatsBottom = document.getElementById("btnWhatsBottom");
+
+  function formatNumero(n){
+    var s = "0000" + n;
+    return s.slice(-4);
+  }
+
+  // Gera os 5000 botões de número
+  for (var i = 1; i <= TOTAL; i++) {
+    var num = formatNumero(i);
+    (function(numeroFormatado){
+      var btn = document.createElement("button");
+      btn.textContent = numeroFormatado;
+      btn.className = "num-btn";
+
+      btn.onclick = function(){
+        selecionarNumero(numeroFormatado, btn);
+      };
+
+      grid.appendChild(btn);
+    })(num);
+  }
+
+  function selecionarNumero(numero, botao){
+    msg.innerHTML =
+      "Você escolheu o número <strong>" + numero +
+      "</strong>. Faça o PIX e envie o comprovante para a Vó.";
+
+    // desativar número na tela
+    botao.classList.add("disabled");
+    botao.disabled = true;
+
+    // mostrar área do PIX
+    pixArea.style.display = "block";
+    pixCode.value = PIX;
+
+    // montar texto do Whats
+    var textoWhats =
+      "Escolhi o número " + numero +
+      " na rifa da Vó Zezé. Estou enviando o comprovante do PIX agora.";
+
+    // mostrar botões de Whats
+    btnWhatsTop.style.display = "block";
+    btnWhatsBottom.style.display = "block";
+
+    btnWhatsTop.onclick = function(){
+      abrirWhats(textoWhats);
+    };
+    btnWhatsBottom.onclick = function(){
+      abrirWhats(textoWhats);
+    };
+
+    // rolar até a área do PIX
+    if (pixArea.scrollIntoView) {
+      pixArea.scrollIntoView({ behavior: "smooth" });
+    }
+  }
+
+  function abrirWhats(texto){
+    var url = "https://wa.me/" + WHATS + "?text=" + encodeURIComponent(texto);
+    window.open(url, "_blank");
+  }
+
+  function copiarPIX(){
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(PIX)
+        .then(function(){
+          alert("Chave PIX copiada!");
+        })
+        .catch(function(){
+          alert("Não foi possível copiar automaticamente. Copie a chave manualmente.");
+        });
+    } else {
+      alert("Copie a chave manualmente: " + PIX);
+    }
+  }
+</script>
+
+</body>
+</html>
